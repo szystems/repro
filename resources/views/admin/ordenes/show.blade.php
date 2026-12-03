@@ -1027,7 +1027,7 @@
                                                 <div class="col-md-6" id="resultado-final-{{ $evaluado->id }}">
                                                     <div class="card border-success mb-2">
                                                         <div class="card-body py-2 px-3">
-                                                            <h6 class="card-subtitle mb-2 text-success"><i class="bi bi-file-earmark-check"></i> Resultado Final</h6>
+                                                            <h6 class="card-subtitle mb-2 text-success"><i class="bi bi-file-earmark-check"></i> Resultado Final <span class="text-muted fw-normal small">· solo PDF</span></h6>
                                                             @if($evaluado->tieneResultadoFinal())
                                                                 <div class="d-flex align-items-center justify-content-between">
                                                                     <div>
@@ -1078,7 +1078,7 @@
                                                                       method="POST" enctype="multipart/form-data" class="d-flex gap-2 align-items-end">
                                                                     @csrf
                                                                     <input type="hidden" name="tipo_resultado" value="final">
-                                                                    <input type="file" name="archivo" class="form-control form-control-sm" accept=".pdf,.doc,.docx" capture="environment" required>
+                                                                    <input type="file" name="archivo" class="form-control form-control-sm" accept=".pdf,application/pdf" capture="environment" required title="Solo PDF">
                                                                     <button type="submit" class="btn btn-sm btn-success">
                                                                         <i class="bi bi-upload"></i>
                                                                     </button>

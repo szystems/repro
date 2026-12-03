@@ -47,7 +47,7 @@
                         <li><strong>Enlace del candidato</strong> — copiar, correo, invalidar/habilitar. Ver guía <a href="{{ route('ayuda.show', 'enlaces-candidato') }}">Enlaces del candidato</a>.</li>
                         <li><strong>Documentos</strong> — subir, verificar, vista previa y descarga.</li>
                         <li><strong>Informe Word</strong> — descarga directa del .docx.</li>
-                        <li><strong>Archivos de resultado</strong> — preliminar y final (PDF).</li>
+                        <li><strong>Archivos de resultado</strong> — preliminar en PDF o Word; informe final solo PDF. El Word que se descarga es el borrador.</li>
                     </ul>
                 </div>
             </div>

@@ -331,6 +331,62 @@ class Fase2DocumentacionTest extends TestCase
         $this->assertTrue($this->evaluado->tieneResultadoPreliminar());
     }
 
+    public function test_informe_final_rechaza_word_y_el_preliminar_lo_acepta(): void
+    {
+        $html = $this->actingAs($this->adminUser)
+            ->get(route('ordenes.show', $this->orden))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/name="tipo_resultado" value="final"[\s\S]{0,500}accept="\.pdf,application\/pdf"/',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '/name="tipo_resultado" value="preliminar"[\s\S]{0,500}accept="\.pdf,\.doc,\.docx/',
+            $html
+        );
+        $this->assertStringContainsString('solo PDF', $html);
+
+        $docx = UploadedFile::fake()->create(
+            'informe.docx',
+            100,
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        );
+
+        $this->actingAs($this->adminUser)->post(
+            route('evaluados.subir-resultado-archivo', $this->evaluado->id),
+            ['tipo_resultado' => 'final', 'archivo' => $docx]
+        )->assertSessionHasErrors([
+            'archivo' => 'El informe final solo se puede subir en PDF.',
+        ]);
+
+        $doc = UploadedFile::fake()->create('informe.doc', 80, 'application/msword');
+
+        $this->actingAs($this->adminUser)->post(
+            route('evaluados.subir-resultado-archivo', $this->evaluado->id),
+            ['tipo_resultado' => 'final', 'archivo' => $doc]
+        )->assertSessionHasErrors('archivo');
+
+        $this->evaluado->refresh();
+        $this->assertNull($this->evaluado->archivo_resultado_final);
+
+        $preliminar = UploadedFile::fake()->create(
+            'preliminar.docx',
+            80,
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        );
+
+        $this->actingAs($this->adminUser)->post(
+            route('evaluados.subir-resultado-archivo', $this->evaluado->id),
+            ['tipo_resultado' => 'preliminar', 'archivo' => $preliminar]
+        )->assertSessionDoesntHaveErrors('archivo');
+
+        $this->evaluado->refresh();
+        $this->assertNotNull($this->evaluado->archivo_resultado_preliminar);
+        $this->assertStringEndsWith('.docx', $this->evaluado->archivo_resultado_preliminar);
+    }
+
     public function test_admin_puede_subir_resultado_final(): void
     {
         $archivo = UploadedFile::fake()->create('resultado_final.pdf', 1000, 'application/pdf');

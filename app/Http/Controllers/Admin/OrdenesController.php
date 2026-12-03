@@ -1948,15 +1948,23 @@ class OrdenesController extends Controller
             abort(403, 'No tiene permisos para esta acción.');
         }
 
+        // El informe final que ve el cliente es solo PDF. El Word que se descarga
+        // (borrador generado) no pasa por aquí. El preliminar sigue aceptando Word.
+        $esInformeFinal = $request->input('tipo_resultado') === 'final';
+
         $request->validate([
             'tipo_resultado' => 'required|in:preliminar,final',
-            'archivo' => 'required|file|max:20480|mimes:pdf,doc,docx',
+            'archivo' => $esInformeFinal
+                ? 'required|file|max:20480|mimes:pdf'
+                : 'required|file|max:20480|mimes:pdf,doc,docx',
         ], [
             'tipo_resultado.required' => 'Debe indicar el tipo de resultado.',
             'tipo_resultado.in'       => 'Tipo de resultado inválido.',
             'archivo.required'        => 'Debe seleccionar un archivo.',
             'archivo.max'             => 'El archivo no puede superar 20MB.',
-            'archivo.mimes'           => 'Solo se permiten archivos PDF, DOC o DOCX.',
+            'archivo.mimes'           => $esInformeFinal
+                ? 'El informe final solo se puede subir en PDF.'
+                : 'Solo se permiten archivos PDF, DOC o DOCX.',
         ]);
 
         $tipo = $request->tipo_resultado;
