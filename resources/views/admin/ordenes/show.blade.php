@@ -1445,37 +1445,29 @@
 .ql-editor .repro-tabla-wrap {
     margin: 0.5rem 0;
 }
-/* El template global pone ul { list-style: none; padding: 0 }. Forzar viñetas/números. */
-.ql-editor ul,
+/* Fuera del editor el template esconde las viñetas. Ahí sí hace falta la marca nativa. */
 .informe-preliminar-html ul,
-.ql-editor .repro-tabla-wrap ul,
 .informe-preliminar-form ul {
     list-style-type: disc !important;
     margin: 0.35rem 0 0.35rem 1.25rem !important;
     padding-left: 1.5rem !important;
 }
-.ql-editor ol,
 .informe-preliminar-html ol,
-.ql-editor .repro-tabla-wrap ol,
 .informe-preliminar-form ol {
     list-style-type: decimal !important;
     margin: 0.35rem 0 0.35rem 1.25rem !important;
     padding-left: 1.5rem !important;
 }
-.ql-editor li,
 .informe-preliminar-html li,
-.ql-editor .repro-tabla-wrap li,
 .informe-preliminar-form li {
     display: list-item !important;
     list-style: inherit !important;
 }
-.ql-editor li[data-list="bullet"] > .ql-ui::before,
-.ql-editor li[data-list=bullet] > .ql-ui:before {
-    content: '\2022' !important;
-}
-.ql-editor li[data-list="ordered"] > .ql-ui::before,
-.ql-editor li[data-list=ordered] > .ql-ui:before {
-    content: counter(list-0, decimal) '. ' !important;
+/* Quill ya pinta el número o la viñeta. La marca nativa la repetía (1. 1. / • •). */
+.ql-editor ol,
+.ql-editor ul,
+.ql-editor li {
+    list-style: none !important;
 }
 .ql-editor .repro-tabla-accion,
 .ql-editor .repro-tabla-accion th,
