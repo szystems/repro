@@ -264,6 +264,35 @@ class CalendarioTest extends TestCase
     // Programar Cita
     // -------------------------------------------------------
 
+    public function test_agenda_ofrece_intervalos_de_quince_minutos(): void
+    {
+        $poligrafista = $this->usuarioRepro();
+        $sede = Sede::factory()->create(['estado' => 1]);
+        $evaluado = $this->crearEvaluado([
+            'estado_evaluacion' => 'pendiente_de_evaluacion',
+            'fecha_programada' => null,
+        ]);
+
+        $this->actingAs($poligrafista)
+            ->get('/calendario/dia/2026-03-20')
+            ->assertOk()
+            ->assertSee('10:15 AM', false);
+
+        $this->actingAs($poligrafista)
+            ->post('/calendario/programar', [
+                'evaluado_orden_id' => $evaluado->id,
+                'fecha' => '2026-03-20',
+                'hora_inicio' => '10:15',
+                'hora_fin' => '11:15',
+                'sede_id' => $sede->id,
+                'poligrafista_id' => $poligrafista->id,
+            ])
+            ->assertRedirect();
+
+        $this->assertEquals('2026-03-20 10:15:00', $evaluado->fresh()->fecha_programada->format('Y-m-d H:i:s'));
+        $this->assertEquals('2026-03-20 11:15:00', $evaluado->fresh()->fecha_hora_fin->format('Y-m-d H:i:s'));
+    }
+
     public function test_programar_cita_exitosamente(): void
     {
         $sede = Sede::factory()->create(['estado' => 1]);
@@ -1108,6 +1137,7 @@ class CalendarioTest extends TestCase
             'empresa_id' => $empresa->id,
             'reclutador_id' => $reclutador->id,
             'codigo_orden' => 'ORD-CAL-EXCEL',
+            'created_at' => '2026-02-28 11:00:00',
         ]);
         $evaluado = EvaluadoOrden::factory()->create([
             'orden_id' => $orden->id,
@@ -1133,7 +1163,9 @@ class CalendarioTest extends TestCase
         $this->assertStringContainsString('Informe final (responsable)', $html);
         $this->assertStringContainsString('Subió informe final', $html);
         $this->assertStringContainsString('Fecha de la prueba', $html);
+        $this->assertStringContainsString('Fecha de creación de la orden', $html);
         $this->assertStringContainsString('18/03/2026', $html);
+        $this->assertStringContainsString('28/02/2026', $html);
         $this->assertStringContainsString('09:15', $html);
         $this->assertStringContainsString('Código orden', $html);
         $this->assertStringContainsString('ORD-CAL-EXCEL', $html);

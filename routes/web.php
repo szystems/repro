@@ -203,6 +203,9 @@ Route::middleware(['auth', 'redirect.role'])->group(function () {
         Route::post('evaluados/{evaluado}/autoasignar-encargado', [OrdenesController::class, 'autoasignarEncargado'])->name('evaluados.autoasignar-encargado');
         Route::post('evaluados/{evaluado}/autoasignar-entrevistador', [OrdenesController::class, 'autoasignarEntrevistador'])->name('evaluados.autoasignar-entrevistador');
         Route::post('evaluados/{evaluado}/autoasignar-informe-final', [OrdenesController::class, 'autoasignarInformeFinalResponsable'])->name('evaluados.autoasignar-informe-final');
+        Route::post('evaluados/{evaluado}/desasignar-encargado', [OrdenesController::class, 'desasignarEncargado'])->name('evaluados.desasignar-encargado');
+        Route::post('evaluados/{evaluado}/desasignar-entrevistador', [OrdenesController::class, 'desasignarEntrevistador'])->name('evaluados.desasignar-entrevistador');
+        Route::post('evaluados/{evaluado}/desasignar-informe-final', [OrdenesController::class, 'desasignarInformeFinalResponsable'])->name('evaluados.desasignar-informe-final');
     });
     // Eliminar
     Route::middleware(['permission:ordenes.eliminar'])->group(function () {

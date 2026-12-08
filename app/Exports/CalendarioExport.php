@@ -22,6 +22,7 @@ class CalendarioExport implements FromCollection, WithHeadings, WithMapping
     {
         return [
             'Fecha de la prueba',
+            'Fecha de creación de la orden',
             'Hora',
             'Candidato',
             'Empresa',
@@ -53,6 +54,7 @@ class CalendarioExport implements FromCollection, WithHeadings, WithMapping
 
         return [
             $fecha?->format('d/m/Y') ?? '—',
+            $cita->orden?->created_at?->format('d/m/Y') ?? '—',
             $fecha?->format('H:i') ?? '—',
             trim(($cita->nombre ?? '').' '.($cita->apellidos ?? '')),
             $cita->orden->empresa->nombre ?? '—',

@@ -173,7 +173,7 @@
                                 @foreach($slots as $slot)
                                 @php
                                     $slotInicio = $fecha . ' ' . $slot['hora'] . ':00';
-                                    $slotFin = \Carbon\Carbon::parse($slotInicio)->addMinutes(30)->format('Y-m-d H:i:s');
+                                    $slotFin = \Carbon\Carbon::parse($slotInicio)->addMinutes(\App\Http\Controllers\Admin\CalendarioController::INTERVALO_MINUTOS)->format('Y-m-d H:i:s');
                                     // Citas que cubren este slot (su inicio < fin del slot Y su fin > inicio del slot)
                                     $citasEnSlot = $citas->filter(function ($c) use ($slotInicio, $slotFin) {
                                         $cInicio = \Carbon\Carbon::parse($c->fecha_programada);
@@ -412,7 +412,7 @@
                             <label class="form-label fw-bold">Hora inicio</label>
                             <select name="hora_inicio" id="modalHoraInicio" class="form-select" required>
                                 @for($h = 8; $h < 18; $h++)
-                                    @for($m = 0; $m < 60; $m += 30)
+                                    @for($m = 0; $m < 60; $m += 15)
                                         @php $hora = sprintf('%02d:%02d', $h, $m); @endphp
                                         <option value="{{ $hora }}">{{ \Carbon\Carbon::parse($hora)->format('h:i A') }}</option>
                                     @endfor
@@ -423,7 +423,7 @@
                             <label class="form-label fw-bold">Hora fin</label>
                             <select name="hora_fin" id="modalHoraFin" class="form-select" required>
                                 @for($h = 8; $h <= 18; $h++)
-                                    @for($m = 0; $m < 60; $m += 30)
+                                    @for($m = 0; $m < 60; $m += 15)
                                         @php
                                             $hora = sprintf('%02d:%02d', $h, $m);
                                             if ($h == 18 && $m > 0) continue;
@@ -545,9 +545,13 @@
         document.getElementById('modalHoraInicio').value = hora;
         // Calcular hora fin (+2h por defecto)
         var parts = hora.split(':');
-        var h = parseInt(parts[0]) + 2;
-        if (h > 18) h = 18;
-        var fin = (h < 10 ? '0' : '') + h + ':' + parts[1];
+        var h = parseInt(parts[0], 10) + 2;
+        var m = parts[1];
+        if (h > 18 || (h === 18 && m !== '00')) {
+            h = 18;
+            m = '00';
+        }
+        var fin = (h < 10 ? '0' : '') + h + ':' + m;
         document.getElementById('modalHoraFin').value = fin;
     }
 

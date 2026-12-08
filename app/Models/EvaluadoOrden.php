@@ -205,6 +205,16 @@ class EvaluadoOrden extends Model
         return $this->save();
     }
 
+    public function desasignarEncargado(int $userId): bool
+    {
+        if ((int) $this->responsable_id !== $userId) {
+            return false;
+        }
+        $this->responsable_id = null;
+
+        return $this->save();
+    }
+
     /**
      * Quien entrevistó. No toca Programó (poligrafista_id) ni Encargado (responsable_id).
      */
@@ -220,6 +230,16 @@ class EvaluadoOrden extends Model
             return false;
         }
         $this->entrevistador_id = $id;
+
+        return $this->save();
+    }
+
+    public function desasignarEntrevistador(int $userId): bool
+    {
+        if ((int) $this->entrevistador_id !== $userId) {
+            return false;
+        }
+        $this->entrevistador_id = null;
 
         return $this->save();
     }
@@ -244,6 +264,16 @@ class EvaluadoOrden extends Model
             return false;
         }
         $this->informe_final_responsable_id = $id;
+
+        return $this->save();
+    }
+
+    public function desasignarInformeFinalResponsable(int $userId): bool
+    {
+        if ((int) $this->informe_final_responsable_id !== $userId) {
+            return false;
+        }
+        $this->informe_final_responsable_id = null;
 
         return $this->save();
     }

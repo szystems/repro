@@ -21,10 +21,10 @@ use Illuminate\Support\Facades\Mail;
 
 class CalendarioController extends Controller
 {
-    /** Slots de 30 min de 08:00 a 18:00 (última cita empieza a 17:30). */
+    /** Slots de 15 min de 08:00 a 18:00 (última cita empieza a 17:45). */
     public const HORA_INICIO = 8;
     public const HORA_FIN = 18;
-    public const INTERVALO_MINUTOS = 30;
+    public const INTERVALO_MINUTOS = 15;
 
     /**
      * Vista mensual del calendario.
@@ -248,7 +248,7 @@ class CalendarioController extends Controller
             ->orderBy('fecha_programada_original')
             ->get();
 
-        // Generar slots de 30 min
+        // Generar slots de 15 min
         $slots = $this->generarSlots($fecha);
 
         // Datos para filtros y modal de programación
@@ -370,7 +370,7 @@ class CalendarioController extends Controller
     }
 
     /**
-     * Generar slots de 30 minutos para la vista diaria.
+     * Generar slots de 15 minutos para la vista diaria.
      *
      * @return array<int, array{hora: string, label: string}>
      */

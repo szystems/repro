@@ -95,7 +95,7 @@
                                 <button type="button"
                                         class="btn btn-outline-secondary btn-sm py-0 btn-preview-doc"
                                         title="Vista previa"
-                                        data-url="{{ route('documentos-evaluado.preview', $documento) }}"
+                                        data-url="{{ route('documentos-evaluado.preview', $documento->es_imagen ? [$documento, 'original' => 1] : $documento) }}"
                                         data-tipo="{{ $documento->es_imagen ? 'imagen' : 'pdf' }}"
                                         data-nombre="{{ $documento->nombre_original }}"
                                         data-bs-toggle="modal"

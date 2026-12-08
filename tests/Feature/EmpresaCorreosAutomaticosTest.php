@@ -94,6 +94,13 @@ class EmpresaCorreosAutomaticosTest extends TestCase
             'creado_por' => $this->admin->id,
         ]);
         EvaluadoOrden::factory()->create(['orden_id' => $orden->id]);
+        $titular = User::factory()->create([
+            'role_as' => 1,
+            'estado' => 1,
+            'principal' => 1,
+            'empresa_id' => $empresa->id,
+            'email' => 'titular@cliente.test',
+        ]);
 
         $this->actingAs($this->admin)
             ->patch(route('ordenes.toggle-resultados-visibles', $orden))
@@ -101,7 +108,8 @@ class EmpresaCorreosAutomaticosTest extends TestCase
             ->assertSessionHas('success');
 
         Mail::assertNotQueued(ResultadosDisponiblesMail::class);
-        Notification::assertSentTo($this->admin, ResultadosDisponiblesNotification::class);
+        Notification::assertSentTo($titular, ResultadosDisponiblesNotification::class);
+        Notification::assertNotSentTo($this->admin, ResultadosDisponiblesNotification::class);
     }
 
     public function test_empresa_apagada_no_manda_el_enlace_al_candidato(): void

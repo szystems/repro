@@ -380,18 +380,7 @@ class OrdenesController extends Controller
                 $this->notificarUsuariosSede($orden);
             }
 
-            // Notificación in-app a todos los usuarios REPRO/admin (incluye al creador como confirmación)
-            $usuariosNotificar = User::where('role_as', '>=', 2)
-                ->where('estado', 1)
-                ->get();
-            foreach ($usuariosNotificar as $usuario) {
-                $usuario->notify(new OrdenCreadaNotification($orden));
-            }
-
-            // Campana a usuarios empresa que sí pueden ver la orden
-            foreach (DestinatariosCorreoEmpresaSupport::usuariosVisiblesEmpresa($orden) as $usuario) {
-                $usuario->notify(new OrdenCreadaNotification($orden));
-            }
+            $this->notificarOrdenCreada($orden);
 
             // Redirigir según el rol del usuario
             if (Auth::user()->role_as == 1) {
@@ -1028,15 +1017,9 @@ class OrdenesController extends Controller
         try {
             $orden->loadMissing('evaluados');
             $usuariosEmpresa = DestinatariosCorreoEmpresaSupport::usuariosResultados($orden);
-            $usuariosRepro = User::where('role_as', '>=', 2)
-                ->where('estado', 1)
-                ->get();
 
             foreach ($orden->evaluados as $evaluado) {
                 foreach ($usuariosEmpresa as $usuario) {
-                    $this->avisarUsuarioResultado($usuario, $evaluado, $preliminar);
-                }
-                foreach ($usuariosRepro as $usuario) {
                     $this->avisarUsuarioResultado($usuario, $evaluado, $preliminar);
                 }
             }
@@ -1461,6 +1444,32 @@ class OrdenesController extends Controller
     }
 
     /**
+     * Campana de orden nueva. Quien la crea no se avisa a sí mismo.
+     * Si la crea REPRO, solo la ve el cliente. Si la crea el cliente, la ve REPRO
+     * y los demás usuarios de esa empresa que pueden ver la orden.
+     */
+    private function notificarOrdenCreada(Orden $orden): void
+    {
+        $creadorId = (int) Auth::id();
+        $creadaPorRepro = (int) Auth::user()->role_as >= 2;
+
+        if (! $creadaPorRepro) {
+            User::where('role_as', '>=', 2)
+                ->where('estado', 1)
+                ->where('id', '!=', $creadorId)
+                ->get()
+                ->each(fn (User $usuario) => $usuario->notify(new OrdenCreadaNotification($orden)));
+        }
+
+        foreach (DestinatariosCorreoEmpresaSupport::usuariosVisiblesEmpresa($orden) as $usuario) {
+            if ((int) $usuario->id === $creadorId) {
+                continue;
+            }
+            $usuario->notify(new OrdenCreadaNotification($orden));
+        }
+    }
+
+    /**
      * Notificaciones in-app cuando se asigna un nuevo evaluado.
      * Durante creación: solo empresa. Durante actualización: admin/repro + empresa.
      */
@@ -1493,22 +1502,13 @@ class OrdenesController extends Controller
     }
 
     /**
-     * Notificar a admin y empresa cuando se sube un resultado preliminar.
+     * Campana de preliminar listo. Solo el cliente que corresponde; REPRO ya lo cargó.
      */
     private function notificarPreliminarSubido(EvaluadoOrden $evaluado): void
     {
         try {
             $evaluado->loadMissing('orden.empresa');
             $orden = $evaluado->orden;
-
-            // Notificar a admins y colaboradores (role_as >= 2), excepto quien subió el archivo
-            $admins = User::where('role_as', '>=', 2)
-                ->where('estado', 1)
-                ->where('id', '!=', Auth::id())
-                ->get();
-            foreach ($admins as $admin) {
-                $admin->notify(new ResultadoPreliminarNotification($evaluado));
-            }
 
             foreach (DestinatariosCorreoEmpresaSupport::usuariosResultados($orden) as $usuario) {
                 $usuario->notify(new ResultadoPreliminarNotification($evaluado));
@@ -1877,6 +1877,46 @@ class OrdenesController extends Controller
         );
     }
 
+    public function desasignarEncargado(EvaluadoOrden $evaluado)
+    {
+        $this->autorizarDesasignacion($evaluado);
+        if (! $evaluado->desasignarEncargado((int) Auth::id())) {
+            return back()->with('error', 'Solo puedes quitarte si eres el encargado de este proceso.');
+        }
+
+        return back()->with('success', 'Dejaste de ser el encargado. Programó, Entrevistó e Informe final se mantienen.');
+    }
+
+    public function desasignarEntrevistador(EvaluadoOrden $evaluado)
+    {
+        $this->autorizarDesasignacion($evaluado);
+        if (! $evaluado->desasignarEntrevistador((int) Auth::id())) {
+            return back()->with('error', 'Solo puedes quitarte si eres quien entrevistó en este proceso.');
+        }
+
+        return back()->with('success', 'Dejaste de figurar como entrevistador. Programó, Encargado e Informe final se mantienen.');
+    }
+
+    public function desasignarInformeFinalResponsable(EvaluadoOrden $evaluado)
+    {
+        $this->autorizarDesasignacion($evaluado);
+        if (! $evaluado->desasignarInformeFinalResponsable((int) Auth::id())) {
+            return back()->with('error', 'Solo puedes quitarte si eres el responsable del informe final.');
+        }
+
+        return back()->with('success', 'Dejaste de ser el responsable del informe final. Programó, Encargado y Entrevistó se mantienen.');
+    }
+
+    private function autorizarDesasignacion(EvaluadoOrden $evaluado): void
+    {
+        if ((int) Auth::user()->role_as < 2) {
+            abort(403, 'Solo personal REPRO puede quitarse de un proceso.');
+        }
+        if (! $this->usuarioPuedeVerOrden($evaluado->orden)) {
+            abort(403, 'No tiene permisos para esta acción.');
+        }
+    }
+
     /**
      * Reenviar correo de asignación a un evaluado.
      */
@@ -1973,10 +2013,8 @@ class OrdenesController extends Controller
             return RedirectFichaOrden::evaluado($evaluado, InformeWordBloquesEvaluador::mensajeBloqueo($evaluado), 'error');
         }
 
-        // CO3: bloquear subida de informe final si la orden ya fue entregada
-        // Solo admins pueden reemplazarlo
-        if ($tipo === 'final' && $evaluado->orden->estado === 'entregado' && Auth::user()->role_as < 3) {
-            return RedirectFichaOrden::evaluado($evaluado, 'No se puede reemplazar el informe final de una orden ya entregada. Solo los administradores pueden hacerlo.', 'error');
+        if ($tipo === 'final' && $evaluado->orden->estado === 'entregado' && ! Auth::user()->hasPermission('resultados.reemplazar')) {
+            return RedirectFichaOrden::evaluado($evaluado, 'No se puede reemplazar el informe final de una orden ya entregada. Pida el permiso a un administrador.', 'error');
         }
 
         $campo = $tipo === 'preliminar' ? 'archivo_resultado_preliminar' : 'archivo_resultado_final';

@@ -160,9 +160,15 @@ class Fase3CO5VistaPreviaDocumentoTest extends TestCase
             ->get(route('documentos-evaluado.preview', $doc));
 
         $response->assertStatus(200);
-        $this->assertLessThan($tamanoOriginal, strlen($response->getContent()));
+        $this->assertLessThan($tamanoOriginal, (int) $response->headers->get('content-length'));
         $this->assertTrue(Storage::disk('local')->exists($thumb));
         $this->assertSame($tamanoOriginal, Storage::disk('local')->size($ruta));
+
+        $original = $this->actingAs($this->adminUser)
+            ->get(route('documentos-evaluado.preview', [$doc, 'original' => 1]));
+        $original->assertStatus(200);
+        $this->assertSame('image/png', $original->headers->get('content-type'));
+        $this->assertSame($tamanoOriginal, (int) $original->headers->get('content-length'));
 
         $doc->eliminarConArchivo();
         $this->assertFalse(Storage::disk('local')->exists($ruta));

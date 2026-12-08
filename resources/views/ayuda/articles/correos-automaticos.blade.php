@@ -39,7 +39,8 @@
 
     <h5 id="campana"><i class="bi bi-bell me-2"></i>Solo campana (sin correo)</h5>
     <ul>
-        <li>Orden creada → REPRO y empresa (notificación en el portal).</li>
+        <li>Orden creada por REPRO → campana solo al cliente que puede verla. Orden creada por el cliente → campana a todo REPRO y a los demás usuarios de esa empresa que pueden verla. Quien la crea no se avisa a sí mismo.</li>
+        <li>Informe preliminar o informe final disponible → campana y correo solo al cliente. REPRO no recibe esa campana.</li>
         <li>Candidato terminó el cuestionario → REPRO y empresa (campana). El correo de «cuestionario completado» ya no se envía.</li>
         <li>REPRO guarda un comentario nuevo del candidato → campana a los usuarios de la empresa que pueden ver la orden. El correo de ese comentario solo sale si la empresa tiene encendido el interruptor Comentarios.</li>
     </ul>

@@ -60,17 +60,19 @@ class NotificacionesInAppTest extends TestCase
         ]);
     }
 
-    /** Orden creada notifica a admin y repro */
-    public function test_orden_creada_notifica_a_repro_y_admin(): void
+    /** Si la crea REPRO, el equipo REPRO no recibe la campana */
+    public function test_orden_creada_por_repro_no_notifica_a_repro(): void
     {
         Notification::fake();
 
         $this->actingAs($this->repro)->post(route('ordenes.store'), $this->ordenPayload());
 
-        Notification::assertSentTo($this->admin, OrdenCreadaNotification::class);
+        Notification::assertNotSentTo($this->admin, OrdenCreadaNotification::class);
+        Notification::assertNotSentTo($this->repro, OrdenCreadaNotification::class);
+        Notification::assertSentTo($this->empresa, OrdenCreadaNotification::class);
     }
 
-    /** Orden creada también notifica a usuarios de la empresa */
+    /** Orden creada por REPRO sí notifica a usuarios de la empresa */
     public function test_orden_creada_notifica_a_empresa(): void
     {
         Notification::fake();
@@ -78,16 +80,19 @@ class NotificacionesInAppTest extends TestCase
         $this->actingAs($this->admin)->post(route('ordenes.store'), $this->ordenPayload());
 
         Notification::assertSentTo($this->empresa, OrdenCreadaNotification::class);
+        Notification::assertNotSentTo($this->admin, OrdenCreadaNotification::class);
     }
 
-    /** Orden creada también notifica al creador (Fase 18) */
-    public function test_orden_creada_notifica_al_creador(): void
+    /** Quien crea la orden no se avisa a sí mismo */
+    public function test_orden_creada_no_notifica_al_creador(): void
     {
         Notification::fake();
 
-        $this->actingAs($this->admin)->post(route('ordenes.store'), $this->ordenPayload());
+        $this->actingAs($this->empresa)->post(route('ordenes.store'), $this->ordenPayloadEmpresa());
 
+        Notification::assertNotSentTo($this->empresa, OrdenCreadaNotification::class);
         Notification::assertSentTo($this->admin, OrdenCreadaNotification::class);
+        Notification::assertSentTo($this->repro, OrdenCreadaNotification::class);
     }
 
     /** EvaluadoAsignado in-app se envía a empresa cuando se crea orden */
@@ -110,7 +115,7 @@ class NotificacionesInAppTest extends TestCase
         Notification::assertNotSentTo($this->repro, EvaluadoAsignadoNotification::class);
     }
 
-    /** ResultadoPreliminar notifica a admin (no al uploader) y empresa */
+    /** ResultadoPreliminar avisa al cliente y no a REPRO */
     public function test_preliminar_subido_notifica_a_admin_y_empresa(): void
     {
         Notification::fake();
@@ -121,8 +126,11 @@ class NotificacionesInAppTest extends TestCase
                 'texto_informe_preliminar' => '<p>Informe de prueba</p>',
             ]);
 
-        Notification::assertSentTo($this->admin, ResultadoPreliminarNotification::class);
+        Notification::assertNotSentTo($this->admin, ResultadoPreliminarNotification::class);
+        Notification::assertNotSentTo($this->repro, ResultadoPreliminarNotification::class);
         Notification::assertSentTo($this->empresa, ResultadoPreliminarNotification::class);
+        Notification::assertNotSentTo($this->admin, ResultadosDisponiblesNotification::class);
+        Notification::assertSentTo($this->empresa, ResultadosDisponiblesNotification::class);
     }
 
     /** ResultadoPreliminar NO notifica al propio uploader */
@@ -151,9 +159,16 @@ class NotificacionesInAppTest extends TestCase
             ]);
 
         Notification::assertSentTo($this->empresa, ResultadosDisponiblesNotification::class);
+        Notification::assertNotSentTo($this->repro, ResultadosDisponiblesNotification::class);
+        Notification::assertNotSentTo($this->admin, ResultadosDisponiblesNotification::class);
     }
 
     // -----------------------------------------------------------------------
+
+    private function ordenPayloadEmpresa(): array
+    {
+        return $this->ordenPayload();
+    }
 
     private function ordenPayload(): array
     {

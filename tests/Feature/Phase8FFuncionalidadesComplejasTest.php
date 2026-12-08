@@ -74,9 +74,8 @@ class Phase8FFuncionalidadesComplejasTest extends TestCase
             ],
         ]);
 
-        // Fase 18: admin creador también recibe la notificación
-        Notification::assertSentTo($repro, OrdenCreadaNotification::class);
-        Notification::assertSentTo($admin, OrdenCreadaNotification::class);
+        Notification::assertNotSentTo($repro, OrdenCreadaNotification::class);
+        Notification::assertNotSentTo($admin, OrdenCreadaNotification::class);
     }
 
     public function test_api_notificaciones_devuelve_json(): void

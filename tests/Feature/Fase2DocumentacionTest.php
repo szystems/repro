@@ -841,6 +841,39 @@ class Fase2DocumentacionTest extends TestCase
     }
 
     /** @group co3 */
+    public function test_co3_con_permiso_puede_reemplazar_informe_final_entregado(): void
+    {
+        $reproUser = User::factory()->create(['role_as' => 2, 'estado' => 1]);
+        $reproUser->roles()->attach(Role::where('name', 'repro')->first());
+        $permiso = \App\Models\Permission::firstOrCreate(
+            ['name' => 'resultados.reemplazar'],
+            ['display_name' => 'Reemplazar informe final de una orden entregada', 'module' => 'resultados']
+        );
+        $personal = Role::firstOrCreate(
+            ['name' => 'user_'.$reproUser->id],
+            ['display_name' => 'Permisos de '.$reproUser->name, 'level' => 2]
+        );
+        $personal->givePermission($permiso);
+        $reproUser->roles()->attach($personal);
+
+        $this->orden->update(['estado' => 'entregado']);
+        $this->evaluado->update(['archivo_resultado_final' => 'resultados/1/anterior.pdf']);
+        foreach (\App\Support\InformeWordBloquesEvaluador::BLOQUES as $bloque) {
+            \App\Models\EvaluadorNota::guardarNota($this->evaluado->id, $bloque['slug'], '', 'Bloque '.$bloque['slug'], $reproUser->id);
+        }
+        $archivo = UploadedFile::fake()->create('informe_nuevo.pdf', 1000, 'application/pdf');
+
+        $response = $this->actingAs($reproUser)->post(
+            route('evaluados.subir-resultado-archivo', $this->evaluado->id),
+            ['tipo_resultado' => 'final', 'archivo' => $archivo]
+        );
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+        $this->assertNotSame('resultados/1/anterior.pdf', $this->evaluado->fresh()->archivo_resultado_final);
+    }
+
+    /** @group co3 */
     public function test_co3_no_se_puede_eliminar_informe_final_si_orden_entregada(): void
     {
         $reproUser = User::factory()->create(['role_as' => 2, 'estado' => 1]);

@@ -1141,6 +1141,53 @@ class OrdenesControllerTest extends TestCase
         $this->assertEquals($encargado->id, $evaluado->entrevistador_id);
     }
 
+    public function test_desasignarse_solo_quita_el_rol_propio(): void
+    {
+        $programo = User::factory()->create(['role_as' => 2, 'estado' => 1]);
+        $programo->roles()->attach(Role::where('name', 'repro')->first());
+        $persona = User::factory()->create(['role_as' => 2, 'estado' => 1]);
+        $persona->roles()->attach(Role::where('name', 'repro')->first());
+
+        $empresa = Empresa::factory()->create();
+        $orden = Orden::factory()->create(['empresa_id' => $empresa->id]);
+        $evaluado = EvaluadoOrden::factory()->create([
+            'orden_id' => $orden->id,
+            'poligrafista_id' => $programo->id,
+            'responsable_id' => $persona->id,
+            'entrevistador_id' => $persona->id,
+            'informe_final_responsable_id' => $persona->id,
+        ]);
+
+        $this->actingAs($persona)
+            ->post(route('evaluados.desasignar-encargado', $evaluado))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $evaluado->refresh();
+        $this->assertNull($evaluado->responsable_id);
+        $this->assertEquals($programo->id, $evaluado->poligrafista_id);
+        $this->assertEquals($persona->id, $evaluado->entrevistador_id);
+        $this->assertEquals($persona->id, $evaluado->informe_final_responsable_id);
+
+        $this->actingAs($programo)
+            ->post(route('evaluados.desasignar-entrevistador', $evaluado))
+            ->assertRedirect()
+            ->assertSessionHas('error');
+        $this->assertEquals($persona->id, $evaluado->fresh()->entrevistador_id);
+
+        $this->actingAs($persona)
+            ->post(route('evaluados.desasignar-entrevistador', $evaluado))
+            ->assertRedirect();
+        $this->actingAs($persona)
+            ->post(route('evaluados.desasignar-informe-final', $evaluado))
+            ->assertRedirect();
+
+        $evaluado->refresh();
+        $this->assertNull($evaluado->entrevistador_id);
+        $this->assertNull($evaluado->informe_final_responsable_id);
+        $this->assertEquals($programo->id, $evaluado->poligrafista_id);
+    }
+
     public function test_empresa_no_puede_autoasignar_informe_final(): void
     {
         $empresa = Empresa::factory()->create();

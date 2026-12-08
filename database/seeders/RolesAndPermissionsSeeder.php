@@ -62,6 +62,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'resultados.descargar', 'display_name' => 'Descargar Resultados', 'module' => 'resultados'],
             ['name' => 'resultados.editar', 'display_name' => 'Editar Resultados', 'module' => 'resultados'],
             ['name' => 'resultados.eliminar', 'display_name' => 'Eliminar informes (preliminar y final)', 'module' => 'resultados'],
+            ['name' => 'resultados.reemplazar', 'display_name' => 'Reemplazar informe final de una orden entregada', 'module' => 'resultados'],
             
             // Módulo: Cuestionarios
             ['name' => 'cuestionarios.ver', 'display_name' => 'Ver Cuestionarios', 'module' => 'cuestionarios'],

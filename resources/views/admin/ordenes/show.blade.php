@@ -592,18 +592,42 @@
                                                             <i class="bi bi-person-plus"></i> Autoasignarme
                                                         </button>
                                                     </form>
+                                                    @if((int) $evaluado->responsable_id === (int) Auth::id())
+                                                    <form action="{{ route('evaluados.desasignar-encargado', $evaluado) }}" method="POST" class="d-inline">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-outline-primary btn-sm mt-1" title="Quitarte como encargado sin cambiar los otros roles">
+                                                            <i class="bi bi-person-dash"></i> Quitarme de encargado
+                                                        </button>
+                                                    </form>
+                                                    @endif
                                                     <form action="{{ route('evaluados.autoasignar-entrevistador', $evaluado) }}" method="POST" class="d-inline">
                                                         @csrf
                                                         <button type="submit" class="btn btn-outline-warning btn-sm mt-1" title="Asignarte como entrevistador sin cambiar Programó ni Encargado">
                                                             <i class="bi bi-person-plus"></i> Autoasignarme entrevista
                                                         </button>
                                                     </form>
+                                                    @if((int) $evaluado->entrevistador_id === (int) Auth::id())
+                                                    <form action="{{ route('evaluados.desasignar-entrevistador', $evaluado) }}" method="POST" class="d-inline">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-outline-warning btn-sm mt-1" title="Quitarte como entrevistador sin cambiar los otros roles">
+                                                            <i class="bi bi-person-dash"></i> Quitarme de entrevista
+                                                        </button>
+                                                    </form>
+                                                    @endif
                                                     <form action="{{ route('evaluados.autoasignar-informe-final', $evaluado) }}" method="POST" class="d-inline">
                                                         @csrf
                                                         <button type="submit" class="btn btn-outline-secondary btn-sm mt-1" title="Asignarte como responsable del informe final sin cambiar los otros roles">
                                                             <i class="bi bi-person-plus"></i> Autoasignarme informe final
                                                         </button>
                                                     </form>
+                                                    @if((int) $evaluado->informe_final_responsable_id === (int) Auth::id())
+                                                    <form action="{{ route('evaluados.desasignar-informe-final', $evaluado) }}" method="POST" class="d-inline">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-outline-secondary btn-sm mt-1" title="Quitarte como responsable del informe final">
+                                                            <i class="bi bi-person-dash"></i> Quitarme del informe
+                                                        </button>
+                                                    </form>
+                                                    @endif
                                                 @endif
                                                 @if(filled($evaluado->motivo_reprogramacion))
                                                     <br><small class="text-info d-block mt-1">
@@ -1073,6 +1097,15 @@
                                                                         @endif
                                                                     </div>
                                                                 </div>
+                                                                @if($orden->estado !== 'entregado' || Auth::user()->hasPermission('resultados.reemplazar'))
+                                                                <form action="{{ route('evaluados.subir-resultado-archivo', $evaluado->id) }}"
+                                                                      method="POST" enctype="multipart/form-data" class="d-flex gap-2 align-items-end mt-2">
+                                                                    @csrf
+                                                                    <input type="hidden" name="tipo_resultado" value="final">
+                                                                    <input type="file" name="archivo" class="form-control form-control-sm" accept=".pdf,application/pdf" required title="Solo PDF">
+                                                                    <button type="submit" class="btn btn-sm btn-outline-success text-nowrap">Reemplazar</button>
+                                                                </form>
+                                                                @endif
                                                             @else
                                                                 <form action="{{ route('evaluados.subir-resultado-archivo', $evaluado->id) }}"
                                                                       method="POST" enctype="multipart/form-data" class="d-flex gap-2 align-items-end">
@@ -1229,7 +1262,7 @@
                                                                 <label class="form-label fw-bold">Hora inicio</label>
                                                                 <select name="hora_inicio" class="form-select hora-inicio-programar" required>
                                                                     @for($h = 8; $h < 18; $h++)
-                                                                        @for($m = 0; $m < 60; $m += 30)
+                                                                        @for($m = 0; $m < 60; $m += 15)
                                                                             @php $horaOpt = sprintf('%02d:%02d', $h, $m); @endphp
                                                                             <option value="{{ $horaOpt }}"
                                                                                 {{ $horaInicioModal == $horaOpt ? 'selected' : '' }}>
@@ -1243,7 +1276,7 @@
                                                                 <label class="form-label fw-bold">Hora fin</label>
                                                                 <select name="hora_fin" class="form-select hora-fin-programar" required>
                                                                     @for($h = 8; $h <= 18; $h++)
-                                                                        @for($m = 0; $m < 60; $m += 30)
+                                                                        @for($m = 0; $m < 60; $m += 15)
                                                                             @php
                                                                                 $horaOpt = sprintf('%02d:%02d', $h, $m);
                                                                                 if ($h == 18 && $m > 0) continue;

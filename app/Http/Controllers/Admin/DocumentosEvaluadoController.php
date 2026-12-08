@@ -85,7 +85,9 @@ class DocumentosEvaluadoController extends Controller
             abort(404, 'El archivo no existe en el servidor.');
         }
 
-        $ruta = DocumentoEvaluadoPreview::rutaParaPreview($documento);
+        $ruta = request()->boolean('original')
+            ? $documento->ruta_archivo
+            : DocumentoEvaluadoPreview::rutaParaPreview($documento);
         $mimeType = DocumentoEvaluadoPreview::mimeParaPreview($documento, $ruta);
         $nombre = $ruta === DocumentoEvaluadoPreview::rutaMiniatura($documento->ruta_archivo)
             ? pathinfo($documento->nombre_original, PATHINFO_FILENAME).(DocumentoEvaluadoPreview::usaJpeg() ? '.jpg' : '.png')
