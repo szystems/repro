@@ -497,6 +497,61 @@ class InformeWordXml
         return ($apertura[0] ?? '<w:tr>') . implode('', $celdas) . '</w:tr>';
     }
 
+    /**
+     * Igual que establecerFila si el texto es plano. Si trae negrita o fondo amarillo
+     * del preliminar, los escribe como marcas de Word y conserva el resto de la celda.
+     */
+    public static function establecerFilaObservaciones(string $filaXml, string $texto, int $columna = 0): string
+    {
+        if (! InformeWordTextoEnriquecido::tieneMarcas($texto)) {
+            return self::establecerFila($filaXml, [$texto], $columna);
+        }
+
+        $celdas = self::celdasFila($filaXml);
+        if (! isset($celdas[$columna])) {
+            return $filaXml;
+        }
+
+        $celdas[$columna] = self::establecerCeldaHtml($celdas[$columna], $texto);
+        preg_match('/<w:tr\b[^>]*>/', $filaXml, $apertura);
+
+        return ($apertura[0] ?? '<w:tr>').implode('', $celdas).'</w:tr>';
+    }
+
+    public static function establecerCeldaHtml(string $celdaXml, string $html): string
+    {
+        $cuerpo = '';
+        foreach (InformeWordTextoEnriquecido::parrafos($html) as $linea) {
+            $cuerpo .= '<w:p>';
+            foreach ($linea as $run) {
+                $marcas = '<w:rFonts w:ascii="Helvetica" w:hAnsi="Helvetica"/>';
+                if ($run['negrita']) {
+                    $marcas .= '<w:b/><w:bCs/>';
+                }
+                if ($run['amarillo']) {
+                    $marcas .= '<w:highlight w:val="yellow"/>';
+                }
+                $cuerpo .= '<w:r><w:rPr>'.$marcas.'</w:rPr>'
+                    .'<w:t xml:space="preserve">'.self::escapar($run['texto']).'</w:t></w:r>';
+            }
+            $cuerpo .= '</w:p>';
+        }
+        if ($cuerpo === '') {
+            $cuerpo = '<w:p/>';
+        }
+
+        return preg_replace_callback(
+            '/<w:tc\b([^>]*)>(.*?)<\/w:tc>/s',
+            static function (array $partes) use ($cuerpo): string {
+                $tcPr = preg_match('/<w:tcPr\b[^>]*>.*?<\/w:tcPr>/s', $partes[2], $pr) === 1 ? $pr[0] : '';
+
+                return '<w:tc'.$partes[1].'>'.$tcPr.$cuerpo.'</w:tc>';
+            },
+            $celdaXml,
+            1
+        ) ?? $celdaXml;
+    }
+
     /** M-S5: reponer negrita de encabezados al reconstruir la fila (establecerTextoCelda la quita). */
     public static function aplicarNegritaFila(string $filaXml): string
     {

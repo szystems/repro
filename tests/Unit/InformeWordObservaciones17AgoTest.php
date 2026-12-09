@@ -139,6 +139,37 @@ class InformeWordObservaciones17AgoTest extends TestCase
         $this->assertStringNotContainsString('—', $tabla);
     }
 
+    public function test_negrita_y_amarillo_del_preliminar_pasan_a_la_celda_de_observaciones(): void
+    {
+        $evaluado = $this->evaluadoCompleto();
+        EvaluadorNota::guardarNota(
+            $evaluado->id,
+            InformeWordBloquesEvaluador::NOTA_OBSERVACIONES,
+            '',
+            'Se recomienda validar la constancia de estudios.',
+            null
+        );
+        $evaluado->update([
+            'informe_preliminar_editado_manual' => true,
+            'texto_informe_preliminar' => '<table style="border-collapse: collapse; width: 100%;"><thead><tr>'
+                .'<th style="background-color: #e9ecef; font-weight: 600;">Resultado:</th>'
+                .'<th style="background-color: #e9ecef; font-weight: 600;">Observaciones:</th>'
+                .'</tr></thead><tbody><tr><td>Aprobado</td><td>Se recomienda '
+                .'<span style="background-color: rgb(255, 255, 0);">validar</span> la <strong>constancia</strong> de estudios.'
+                .'</td></tr></tbody></table>',
+        ]);
+
+        $tabla = $this->tablaGenerada('OBSERVACIONES', $evaluado);
+
+        $this->assertStringContainsString('Se recomienda', $tabla);
+        $this->assertStringContainsString('validar', $tabla);
+        $this->assertStringContainsString('constancia', $tabla);
+        $this->assertStringContainsString('<w:b/>', $tabla);
+        $this->assertStringContainsString('w:val="yellow"', $tabla);
+        $this->assertStringNotContainsString('Analizar tatuajes del evaluado', $tabla);
+        $this->assertStringNotContainsString('<strong>', $tabla);
+    }
+
     public function test_direccion_incluye_municipio_y_departamento(): void
     {
         $tabla = $this->tablaGenerada('DATOS GENERALES');

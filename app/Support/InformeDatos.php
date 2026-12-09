@@ -202,6 +202,10 @@ class InformeDatos
         // que la empresa registra en la orden ya salen en «Motivo de la prueba», y arrastrarlas aquí
         // hacía que el informe entregara notas internas del pedido (cliente 17-08-2026).
         $observaciones = InformeWordBloquesEvaluador::observaciones($evaluado->id);
+        $conFormato = InformeWordTextoEnriquecido::observacionesDesdePreliminar($evaluado->texto_informe_preliminar);
+        if ($conFormato !== null) {
+            $observaciones = $conFormato;
+        }
 
         $fechaNacimiento = self::formatearFechaNacimiento((string) ($cuestionario['fecha_nacimiento'] ?? ''));
         $lugarNacimiento = trim((string) ($cuestionario['municipio_nacimiento'] ?? $cuestionario['lugar_nacimiento'] ?? ''));

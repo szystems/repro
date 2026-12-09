@@ -112,7 +112,9 @@ class InformeWordRelleno
                     continue;
                 }
 
-                $filas[$indice] = InformeWordXml::establecerFila($filas[$indice], $textos, 1);
+                $filas[$indice] = $indice === 11
+                    ? InformeWordXml::establecerFilaObservaciones($filas[$indice], $valores['observaciones'], 1)
+                    : InformeWordXml::establecerFila($filas[$indice], $textos, 1);
             }
 
             return InformeWordXml::reconstruirTabla($tabla, $filas);
@@ -197,7 +199,7 @@ class InformeWordRelleno
                 return $tabla;
             }
             if (isset($filas[1])) {
-                $filas[1] = InformeWordXml::establecerFila($filas[1], [$valores['observaciones']], 0);
+                $filas[1] = InformeWordXml::establecerFilaObservaciones($filas[1], $valores['observaciones'], 0);
             }
 
             return InformeWordXml::reconstruirTabla($tabla, $filas);
@@ -209,7 +211,7 @@ class InformeWordRelleno
                 return $tabla;
             }
 
-            $filas[1] = InformeWordXml::establecerFila($filas[1], [$valores['observaciones']], 0);
+            $filas[1] = InformeWordXml::establecerFilaObservaciones($filas[1], $valores['observaciones'], 0);
 
             return InformeWordXml::reconstruirTabla($tabla, $filas);
         });
