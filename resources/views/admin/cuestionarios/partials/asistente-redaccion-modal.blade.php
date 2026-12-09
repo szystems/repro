@@ -97,6 +97,19 @@
         return document.getElementById('word_bloque_' + seccionActual);
     }
 
+    function textoPlanoNota(nota) {
+        if (!nota) {
+            return '';
+        }
+        if (window.reproFormatoTexto) {
+            var plano = window.reproFormatoTexto(nota.id);
+            if (plano !== null) {
+                return plano;
+            }
+        }
+        return (nota.value || '').trim();
+    }
+
     function mostrar(id, visible) {
         document.getElementById(id).classList.toggle('d-none', !visible);
     }
@@ -141,7 +154,7 @@
             avisos.textContent = '';
             avisos.classList.add('d-none');
             var notaAbierta = campoNota();
-            var yaEscrito = notaAbierta ? notaAbierta.value.trim() : '';
+            var yaEscrito = textoPlanoNota(notaAbierta);
             document.getElementById('asistente-propuesta').value = yaEscrito;
             document.getElementById('asistente-propuesta-grupo').classList.toggle('d-none', yaEscrito === '');
             modal.show();
@@ -169,7 +182,7 @@
         };
         var nota = campoNota();
         var propuesta = document.getElementById('asistente-propuesta').value.trim();
-        cuerpo.texto_actual = propuesta || (nota ? nota.value : '');
+        cuerpo.texto_actual = propuesta || textoPlanoNota(nota);
         return fetch(raiz.getAttribute('data-generar'), {
             method: 'POST',
             headers: {
@@ -243,7 +256,11 @@
         }).then(function (datos) {
             var nota = campoNota();
             if (nota) {
-                nota.value = datos.texto;
+                if (window.reproFormatoEscribir) {
+                    window.reproFormatoEscribir(nota.id, datos.texto);
+                } else {
+                    nota.value = datos.texto;
+                }
             }
             modal.hide();
         }).catch(function (fallo) {

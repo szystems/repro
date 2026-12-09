@@ -8,6 +8,7 @@
         </h6>
         <small class="text-muted d-block mt-1">
             Estos seis bloques alimentan el informe Word. Deben completarse antes de subir el informe final al cliente.
+            En cada cuadro, seleccione el texto y use <strong>Negrita</strong> o <strong>Amarillo</strong>: el Word conserva ese formato.
         </small>
     </div>
     <div class="card-body">
@@ -41,19 +42,21 @@
                         @endif
                     </small>
                 @endif
-                @if($soloLectura ?? false)
-                    <div class="bg-light border rounded p-3 mb-0" style="white-space: pre-wrap;">{{ $valor ?: '— Sin redacción —' }}</div>
-                @else
-                    <textarea class="form-control"
-                              id="word_bloque_{{ $slug }}"
-                              name="evaluador_notas[{{ $slug }}]"
-                              rows="5"
-                              placeholder="Redacción del evaluador para {{ $bloque['titulo'] }}…">{{ $valor }}</textarea>
+                @include('admin.cuestionarios.partials.editor-negrita-amarillo', [
+                    'id' => 'word_bloque_'.$slug,
+                    'name' => 'evaluador_notas['.$slug.']',
+                    'valor' => $valor,
+                    'placeholder' => 'Redacción del evaluador para '.$bloque['titulo'].'…',
+                    'filas' => 5,
+                    'vacio' => '— Sin redacción —',
+                    'soloLectura' => $soloLectura ?? false,
+                ])
+                @unless($soloLectura ?? false)
                     @include('admin.cuestionarios.partials.asistente-redaccion-boton', [
                         'slug' => $slug,
                         'titulo' => $bloque['titulo'],
                     ])
-                @endif
+                @endunless
             </div>
         @endforeach
 
@@ -77,19 +80,21 @@
                     solo lo que escriba aquí aparece en el Word.
                 @endif
             </small>
-            @if($soloLectura ?? false)
-                <div class="bg-light border rounded p-3 mb-0" style="white-space: pre-wrap;">{{ $recomendacionesWord ?: '— Sin recomendaciones —' }}</div>
-            @else
-                <textarea class="form-control"
-                          id="word_recomendaciones"
-                          name="evaluador_notas[{{ \App\Support\InformeWordBloquesEvaluador::NOTA_RECOMENDACIONES }}]"
-                          rows="4"
-                          placeholder="Redacción de recomendaciones para el informe Word…">{{ $recomendacionesWord }}</textarea>
+            @include('admin.cuestionarios.partials.editor-negrita-amarillo', [
+                'id' => 'word_recomendaciones',
+                'name' => 'evaluador_notas['.\App\Support\InformeWordBloquesEvaluador::NOTA_RECOMENDACIONES.']',
+                'valor' => $recomendacionesWord,
+                'placeholder' => 'Redacción de recomendaciones para el informe Word…',
+                'filas' => 4,
+                'vacio' => '— Sin recomendaciones —',
+                'soloLectura' => $soloLectura ?? false,
+            ])
+            @unless($soloLectura ?? false)
                 @include('admin.cuestionarios.partials.asistente-redaccion-boton', [
                     'slug' => \App\Support\InformeWordBloquesEvaluador::NOTA_RECOMENDACIONES,
                     'titulo' => 'Recomendaciones',
                 ])
-            @endif
+            @endunless
         </div>
     </div>
 </div>

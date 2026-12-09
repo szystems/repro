@@ -230,6 +230,11 @@ class InformeWordTextoEnriquecido
         $actual[] = ['texto' => $texto, 'negrita' => $negrita, 'amarillo' => $amarillo];
     }
 
+    public static function colorEsAmarillo(string $color): bool
+    {
+        return self::esAmarillo($color);
+    }
+
     private static function esAmarillo(string $color): bool
     {
         $color = strtolower(str_replace(' ', '', trim($color)));

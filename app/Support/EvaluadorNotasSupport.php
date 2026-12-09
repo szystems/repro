@@ -57,6 +57,10 @@ class EvaluadorNotasSupport
                 continue;
             }
 
+            if (in_array($seccion, InformeRedaccionHtml::secciones(), true)) {
+                $contenido = InformeRedaccionHtml::sanitizar($contenido) ?? '';
+            }
+
             EvaluadorNota::guardarNota(
                 $evaluadoOrdenId,
                 $seccion,

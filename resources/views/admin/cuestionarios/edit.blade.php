@@ -458,6 +458,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function guardarBorrador() {
+        if (window.reproFormatoSyncAll) {
+            window.reproFormatoSyncAll();
+        }
         if (window.TablaDinamica && typeof window.TablaDinamica.syncAll === 'function') {
             window.TablaDinamica.syncAll();
         }
@@ -702,6 +705,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     form.addEventListener('submit', function() {
+        if (window.reproFormatoSyncAll) {
+            window.reproFormatoSyncAll();
+        }
         asignarSecuenciaGuardado();
         if (window.TablaDinamica && typeof window.TablaDinamica.removeEmptyRowsAll === 'function') {
             window.TablaDinamica.removeEmptyRowsAll();
