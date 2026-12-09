@@ -498,12 +498,39 @@ class InformeWordXml
     }
 
     /**
+     * Texto plano sigue en un run. Si la redacción trae HTML (negrita, amarillo o párrafos
+     * del editor), se escribe con las marcas de Word y se conserva el ancho de la celda.
+     */
+    public static function establecerCeldaNarrativa(string $celdaXml, string $texto, string $prefijo = ''): string
+    {
+        if (InformeRedaccionHtml::esHtml($texto)) {
+            $limpio = InformeRedaccionHtml::sanitizar($texto);
+            if ($limpio === null || $limpio === '') {
+                return self::establecerCeldaParrafos($celdaXml, $prefijo !== '' ? [$prefijo] : ['—']);
+            }
+
+            $html = $prefijo !== ''
+                ? '<p>'.htmlspecialchars($prefijo, ENT_QUOTES | ENT_HTML5, 'UTF-8').'</p>'.$limpio
+                : $limpio;
+
+            return self::establecerCeldaHtml($celdaXml, $html);
+        }
+
+        $lineas = InformeRedaccionHtml::lineas($texto);
+        if ($prefijo !== '') {
+            array_unshift($lineas, $prefijo);
+        }
+
+        return self::establecerCeldaParrafos($celdaXml, $lineas);
+    }
+
+    /**
      * Igual que establecerFila si el texto es plano. Si trae negrita o fondo amarillo
-     * del preliminar, los escribe como marcas de Word y conserva el resto de la celda.
+     * del preliminar, o HTML de la redacción, los escribe como marcas de Word.
      */
     public static function establecerFilaObservaciones(string $filaXml, string $texto, int $columna = 0): string
     {
-        if (! InformeWordTextoEnriquecido::tieneMarcas($texto)) {
+        if (! InformeRedaccionHtml::esHtml($texto) && ! InformeWordTextoEnriquecido::tieneMarcas($texto)) {
             return self::establecerFila($filaXml, [$texto], $columna);
         }
 

@@ -93,7 +93,58 @@ class CuestionarioEvaluadorNotasTest extends TestCase
             ->assertSee('name="evaluador_notas[datos_personales]"', false)
             ->assertSee('Descargar borrador Word')
             ->assertSee('Recomendaciones del informe')
-            ->assertSee('name="evaluador_notas[word_recomendaciones]"', false);
+            ->assertSee('name="evaluador_notas[word_recomendaciones]"', false)
+            ->assertSee('repro-formato-negrita', false)
+            ->assertSee('repro-formato-amarillo', false)
+            ->assertSee('id="word_observaciones"', false)
+            ->assertSee('id="word_bloque_word_salud"', false);
+
+        $this->actingAs($repro)
+            ->get(route('admin.cuestionarios.show', $this->cuestionario->id))
+            ->assertOk()
+            ->assertDontSee('repro-formato-negrita', false);
+    }
+
+    public function test_guarda_negrita_y_amarillo_de_la_redaccion_y_los_muestra_en_el_preliminar(): void
+    {
+        $repro = $this->crearRepro();
+        $html = '<p>Detalle <strong>urgente</strong> '
+            .'<span style="background-color:#ffff00">hoy</span>'
+            .'<script>alert(1)</script></p>';
+
+        $this->actingAs($repro)
+            ->put(route('admin.cuestionarios.update', $this->cuestionario->id), [
+                'evaluador_notas' => [
+                    'word_observaciones' => $html,
+                    'word_salud' => $html,
+                    'datos_personales' => 'Nota interna <strong>sin</strong> editor',
+                ],
+            ])
+            ->assertRedirect();
+
+        $observaciones = \App\Models\EvaluadorNota::query()
+            ->where('evaluado_orden_id', $this->cuestionario->evaluado_orden_id)
+            ->where('seccion', 'word_observaciones')
+            ->value('contenido');
+        $salud = \App\Models\EvaluadorNota::query()
+            ->where('evaluado_orden_id', $this->cuestionario->evaluado_orden_id)
+            ->where('seccion', 'word_salud')
+            ->value('contenido');
+        $interna = \App\Models\EvaluadorNota::query()
+            ->where('evaluado_orden_id', $this->cuestionario->evaluado_orden_id)
+            ->where('seccion', 'datos_personales')
+            ->value('contenido');
+
+        $this->assertStringContainsString('<strong>urgente</strong>', (string) $observaciones);
+        $this->assertStringContainsString('background-color:#ffff00', (string) $observaciones);
+        $this->assertStringNotContainsString('script', (string) $observaciones);
+        $this->assertStringContainsString('<strong>urgente</strong>', (string) $salud);
+        $this->assertSame('Nota interna <strong>sin</strong> editor', $interna);
+
+        $preliminar = (string) $this->cuestionario->evaluadoOrden->fresh()->texto_informe_preliminar;
+        $this->assertStringContainsString('<strong>urgente</strong>', $preliminar);
+        $this->assertStringContainsString('background-color:#ffff00', $preliminar);
+        $this->assertStringNotContainsString('&lt;strong&gt;', $preliminar);
     }
 
     public function test_edit_y_show_regresan_a_la_orden_del_candidato(): void

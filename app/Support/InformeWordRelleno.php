@@ -1700,9 +1700,7 @@ class InformeWordRelleno
             return $xml;
         }
 
-        $lineas = self::lineasDesdeTexto($texto);
-
-        return InformeWordXml::reemplazarTablaPorMarcador($xml, 'ASPECTO ECONÓMICO', function (string $tabla) use ($lineas): string {
+        return InformeWordXml::reemplazarTablaPorMarcador($xml, 'ASPECTO ECONÓMICO', function (string $tabla) use ($texto): string {
             $filas = InformeWordXml::filasTabla($tabla);
 
             foreach ($filas as $indice => $fila) {
@@ -1715,7 +1713,7 @@ class InformeWordRelleno
                     break;
                 }
 
-                $celdas[0] = InformeWordXml::establecerCeldaParrafos($celdas[0], $lineas);
+                $celdas[0] = InformeWordXml::establecerCeldaNarrativa($celdas[0], $texto);
                 preg_match('/<w:tr\b[^>]*>/', $fila, $apertura);
                 $filas[$indice] = ($apertura[0] ?? '<w:tr>') . implode('', $celdas) . '</w:tr>';
                 break;
@@ -1878,7 +1876,7 @@ class InformeWordRelleno
         string $titulo,
         array $marcadoresTras
     ): string {
-        $lineas = self::lineasDesdeTexto($texto);
+        $lineas = self::lineasPlaceholder($texto);
         $marcador = rtrim($titulo, ':');
         if (InformeWordXml::limitesTablaPorMarcador($xml, $marcador) === null) {
             $tras = 'INFORMACIÓN LABORAL';
@@ -1895,7 +1893,7 @@ class InformeWordRelleno
             );
         }
 
-        return InformeWordXml::reemplazarTablaPorMarcador($xml, $marcador, function (string $tabla) use ($lineas): string {
+        return InformeWordXml::reemplazarTablaPorMarcador($xml, $marcador, function (string $tabla) use ($texto): string {
             $filas = InformeWordXml::filasTabla($tabla);
             if (! isset($filas[1])) {
                 return $tabla;
@@ -1904,7 +1902,7 @@ class InformeWordRelleno
             if ($celdas === []) {
                 return $tabla;
             }
-            $celdas[0] = InformeWordXml::establecerCeldaParrafos($celdas[0], $lineas);
+            $celdas[0] = InformeWordXml::establecerCeldaNarrativa($celdas[0], $texto);
             preg_match('/<w:tr\b[^>]*>/', $filas[1], $apertura);
             $filas[1] = ($apertura[0] ?? '<w:tr>').implode('', $celdas).'</w:tr>';
 
@@ -1915,7 +1913,7 @@ class InformeWordRelleno
     /** Peri/espe: título + cuerpo de aspecto laboral en INFORMACIÓN COMPLEMENTARIA (N-L1). */
     private static function rellenarAspectoLaboralComplementaria(string $xml, string $texto): string
     {
-        $lineas = self::lineasDesdeTexto($texto);
+        $lineas = self::lineasPlaceholder($texto);
         $limites = InformeWordXml::limitesTablaPorMarcador($xml, 'INFORMACIÓN COMPLEMENTARIA');
         $esTablaPreguntas = false;
         if ($limites !== null) {
@@ -1933,7 +1931,7 @@ class InformeWordRelleno
             $nueva = InformeWordXml::tablaTituloYCuerpo('INFORMACIÓN COMPLEMENTARIA:', $lineas[0] ?? '—');
             $xml = InformeWordXml::insertarTablaTrasMarcador($xml, 'INFORMACIÓN LABORAL', $nueva);
 
-            return InformeWordXml::reemplazarTablaPorMarcador($xml, 'INFORMACIÓN COMPLEMENTARIA', function (string $tabla) use ($lineas): string {
+            return InformeWordXml::reemplazarTablaPorMarcador($xml, 'INFORMACIÓN COMPLEMENTARIA', function (string $tabla) use ($texto): string {
                 $filas = InformeWordXml::filasTabla($tabla);
                 if (! isset($filas[1])) {
                     return $tabla;
@@ -1942,7 +1940,7 @@ class InformeWordRelleno
                 if ($celdas === []) {
                     return $tabla;
                 }
-                $celdas[0] = InformeWordXml::establecerCeldaParrafos($celdas[0], $lineas);
+                $celdas[0] = InformeWordXml::establecerCeldaNarrativa($celdas[0], $texto);
                 preg_match('/<w:tr\b[^>]*>/', $filas[1], $apertura);
                 $filas[1] = ($apertura[0] ?? '<w:tr>').implode('', $celdas).'</w:tr>';
 
@@ -1950,7 +1948,7 @@ class InformeWordRelleno
             });
         }
 
-        return InformeWordXml::reemplazarTablaPorMarcador($xml, 'INFORMACIÓN COMPLEMENTARIA', function (string $tabla) use ($lineas): string {
+        return InformeWordXml::reemplazarTablaPorMarcador($xml, 'INFORMACIÓN COMPLEMENTARIA', function (string $tabla) use ($texto): string {
             $filas = InformeWordXml::filasTabla($tabla);
             if (! isset($filas[0], $filas[1])) {
                 return $tabla;
@@ -1961,7 +1959,7 @@ class InformeWordRelleno
                 return $tabla;
             }
 
-            $celdas[0] = InformeWordXml::establecerCeldaParrafos($celdas[0], $lineas);
+            $celdas[0] = InformeWordXml::establecerCeldaNarrativa($celdas[0], $texto);
             preg_match('/<w:tr\b[^>]*>/', $filas[1], $apertura);
             $filas[1] = ($apertura[0] ?? '<w:tr>').implode('', $celdas).'</w:tr>';
 
@@ -1971,9 +1969,7 @@ class InformeWordRelleno
 
     private static function rellenarNarrativaTablaFila1(string $xml, string $marcador, string $texto): string
     {
-        $lineas = self::lineasDesdeTexto($texto);
-
-        return InformeWordXml::reemplazarTablaPorMarcador($xml, $marcador, function (string $tabla) use ($lineas): string {
+        return InformeWordXml::reemplazarTablaPorMarcador($xml, $marcador, function (string $tabla) use ($texto): string {
             $filas = InformeWordXml::filasTabla($tabla);
             if (! isset($filas[1])) {
                 return $tabla;
@@ -1984,7 +1980,7 @@ class InformeWordRelleno
                 return $tabla;
             }
 
-            $celdas[0] = InformeWordXml::establecerCeldaParrafos($celdas[0], $lineas);
+            $celdas[0] = InformeWordXml::establecerCeldaNarrativa($celdas[0], $texto);
             preg_match('/<w:tr\b[^>]*>/', $filas[1], $apertura);
             $filas[1] = ($apertura[0] ?? '<w:tr>') . implode('', $celdas) . '</w:tr>';
 
@@ -2002,7 +1998,7 @@ class InformeWordRelleno
 
         $lineas = self::lineasDesdeTexto($texto);
 
-        return InformeWordXml::reemplazarTablaPorMarcador($xml, 'RECOMENDACIONES - OBSERVACIONES', function (string $tabla) use ($lineas): string {
+        return InformeWordXml::reemplazarTablaPorMarcador($xml, 'RECOMENDACIONES - OBSERVACIONES', function (string $tabla) use ($lineas, $texto): string {
             $filas = InformeWordXml::filasTabla($tabla);
             foreach ($filas as $indice => $filaXml) {
                 if (! str_contains(InformeWordXml::textoFila($filaXml), 'RECOMENDACIONES - OBSERVACIONES')) {
@@ -2011,15 +2007,17 @@ class InformeWordRelleno
 
                 $celdas = InformeWordXml::celdasFila($filaXml);
                 if (count($celdas) < 2) {
-                    $filas[$indice] = InformeWordXml::establecerFila(
-                        $filaXml,
-                        ['RECOMENDACIONES - OBSERVACIONES: '.implode(' ', $lineas)],
-                        0
-                    );
+                    $filas[$indice] = InformeRedaccionHtml::esHtml($texto)
+                        ? self::filaConNarrativa($filaXml, $texto, 0, 'RECOMENDACIONES - OBSERVACIONES:')
+                        : InformeWordXml::establecerFila(
+                            $filaXml,
+                            ['RECOMENDACIONES - OBSERVACIONES: '.implode(' ', $lineas)],
+                            0
+                        );
                     break;
                 }
 
-                $celdas[1] = InformeWordXml::establecerCeldaParrafos($celdas[1], $lineas);
+                $celdas[1] = InformeWordXml::establecerCeldaNarrativa($celdas[1], $texto);
                 preg_match('/<w:tr\b[^>]*>/', $filaXml, $apertura);
                 $filas[$indice] = ($apertura[0] ?? '<w:tr>') . implode('', $celdas) . '</w:tr>';
                 break;
@@ -2359,18 +2357,30 @@ class InformeWordRelleno
     /** @return list<string> */
     private static function lineasDesdeTexto(string $texto): array
     {
-        $texto = trim($texto);
-        if ($texto === '' || $texto === '—') {
-            return ['—'];
+        return InformeRedaccionHtml::lineas($texto);
+    }
+
+    /** @return list<string> */
+    private static function lineasPlaceholder(string $texto): array
+    {
+        $base = InformeRedaccionHtml::esHtml($texto)
+            ? InformeRedaccionHtml::aTextoPlano($texto)
+            : $texto;
+
+        return self::lineasDesdeTexto($base);
+    }
+
+    private static function filaConNarrativa(string $filaXml, string $texto, int $columna, string $prefijo = ''): string
+    {
+        $celdas = InformeWordXml::celdasFila($filaXml);
+        if (! isset($celdas[$columna])) {
+            return $filaXml;
         }
 
-        $lineas = preg_split("/\r\n|\r|\n/", $texto) ?: [];
-        $lineas = array_values(array_filter(array_map(
-            static fn (string $linea): string => trim($linea),
-            $lineas
-        ), static fn (string $linea): bool => $linea !== ''));
+        $celdas[$columna] = InformeWordXml::establecerCeldaNarrativa($celdas[$columna], $texto, $prefijo);
+        preg_match('/<w:tr\b[^>]*>/', $filaXml, $apertura);
 
-        return $lineas !== [] ? $lineas : ['—'];
+        return ($apertura[0] ?? '<w:tr>').implode('', $celdas).'</w:tr>';
     }
 
     private static function optimizarLayoutSecciones(string $xml, string $variante): string
@@ -2617,7 +2627,7 @@ class InformeWordRelleno
         $marcador = self::marcadorTablaDeudas($xml);
         $lineas = self::lineasDesdeTexto($texto);
 
-        return InformeWordXml::reemplazarTablaPorMarcador($xml, $marcador, function (string $tabla) use ($lineas): string {
+        return InformeWordXml::reemplazarTablaPorMarcador($xml, $marcador, function (string $tabla) use ($lineas, $texto): string {
             $filas = InformeWordXml::filasTabla($tabla);
             foreach ($filas as $indice => $filaXml) {
                 if (! str_contains(InformeWordXml::textoFila($filaXml), 'Observaciones')) {
@@ -2625,10 +2635,14 @@ class InformeWordRelleno
                 }
                 $celdas = InformeWordXml::celdasFila($filaXml);
                 if (count($celdas) < 2) {
-                    $filas[$indice] = InformeWordXml::establecerFila($filaXml, ['Observaciones: '.implode(' ', $lineas)], 0);
+                    $filas[$indice] = InformeRedaccionHtml::esHtml($texto)
+                        ? self::filaConNarrativa($filaXml, $texto, 0, 'Observaciones:')
+                        : InformeWordXml::establecerFila($filaXml, ['Observaciones: '.implode(' ', $lineas)], 0);
                     break;
                 }
-                $filas[$indice] = InformeWordXml::establecerFila($filaXml, [implode("\n", $lineas)], 1);
+                $filas[$indice] = InformeRedaccionHtml::esHtml($texto)
+                    ? self::filaConNarrativa($filaXml, $texto, 1)
+                    : InformeWordXml::establecerFila($filaXml, [implode("\n", $lineas)], 1);
                 break;
             }
 
@@ -2666,9 +2680,7 @@ class InformeWordRelleno
             return $xml;
         }
 
-        $lineas = self::lineasDesdeTexto($texto);
-        array_unshift($lineas, 'Observaciones:');
-        $celdas[0] = InformeWordXml::establecerCeldaParrafos($celdas[0], $lineas);
+        $celdas[0] = InformeWordXml::establecerCeldaNarrativa($celdas[0], $texto, 'Observaciones:');
         preg_match('/<w:tr\b[^>]*>/', $filaCombinada, $apertura);
         $filas[] = ($apertura[0] ?? '<w:tr>').implode('', $celdas).'</w:tr>';
 

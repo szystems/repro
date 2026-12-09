@@ -105,20 +105,23 @@
             </label>
             <small class="text-muted d-block mb-2">
                 Solo aparece lo que escriba aquí. El asistente corrige ese texto y puede dejarlo en viñetas; no agrega datos del formulario. Si deja este espacio vacío, el cuadro se entrega en blanco.
+                Seleccione el texto y use <strong>Negrita</strong> o <strong>Amarillo</strong> para que el Word lo conserve.
             </small>
-            @if($soloLectura ?? false)
-                <div class="bg-light border rounded p-3 mb-0" style="white-space: pre-wrap;">{{ $observacionesWord ?: '— Sin observaciones —' }}</div>
-            @else
-                <textarea class="form-control"
-                          id="word_observaciones"
-                          name="evaluador_notas[{{ \App\Support\InformeWordBloquesEvaluador::NOTA_OBSERVACIONES }}]"
-                          rows="3"
-                          placeholder="Ej: pendiente el envío de antecedentes. Tiene actas administrativas.">{{ $observacionesWord }}</textarea>
+            @include('admin.cuestionarios.partials.editor-negrita-amarillo', [
+                'id' => 'word_observaciones',
+                'name' => 'evaluador_notas['.\App\Support\InformeWordBloquesEvaluador::NOTA_OBSERVACIONES.']',
+                'valor' => $observacionesWord,
+                'placeholder' => 'Ej: pendiente el envío de antecedentes. Tiene actas administrativas.',
+                'filas' => 3,
+                'vacio' => '— Sin observaciones —',
+                'soloLectura' => $soloLectura ?? false,
+            ])
+            @unless($soloLectura ?? false)
                 @include('admin.cuestionarios.partials.asistente-redaccion-boton', [
                     'slug' => \App\Support\InformeWordBloquesEvaluador::NOTA_OBSERVACIONES,
                     'titulo' => 'Observaciones de la primera hoja',
                 ])
-            @endif
+            @endunless
         </div>
     </div>
 </div>

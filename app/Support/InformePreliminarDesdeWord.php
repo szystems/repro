@@ -59,21 +59,20 @@ class InformePreliminarDesdeWord
         if ($resultado === 'aprobado_excepcion' && $detalles['excepcion'] !== '') {
             $obsPartes[] = InformeWordResultado::ETIQUETA_EXCEPCION.' '.$detalles['excepcion'];
         }
+        $obsHtml = [];
+        foreach ($obsPartes as $parte) {
+            $obsHtml[] = nl2br(e($parte), false);
+        }
         if ($observaciones !== '') {
-            $obsPartes[] = $observaciones;
+            $obsHtml[] = InformeRedaccionHtml::htmlVisible($observaciones);
         }
 
-        if ($etiqueta === '' && $obsPartes === []) {
+        if ($etiqueta === '' && $obsHtml === []) {
             return null;
         }
 
         $celdaResultado = e($etiqueta !== '' ? $etiqueta : '—');
-        $celdaObs = $obsPartes === []
-            ? '—'
-            : implode('<br>', array_map(
-                static fn (string $parte): string => nl2br(e($parte), false),
-                $obsPartes
-            ));
+        $celdaObs = $obsHtml === [] ? '—' : implode('<br>', $obsHtml);
 
         $th = 'border: 1px solid #6c757d; padding: 6px 8px; min-width: 6rem; background-color: #e9ecef; font-weight: 600;';
         $td = 'border: 1px solid #6c757d; padding: 6px 8px; min-width: 6rem;';
